@@ -21,7 +21,6 @@ export default function AuthPage() {
       full_name: f.full_name,
       phone: f.phone,
       email: f.email,
-      source: "portal",
     });
     toast.success("تم إنشاء ملف المريض");
     nav({ to: "/dashboard" });
