@@ -22,6 +22,8 @@ import PatientFilePage from "@/pages/Patients/PatientFilePage";
 import DoctorsPage from "@/pages/Doctors/DoctorsPage";
 import ServicesPage from "@/pages/Services/ServicesPage";
 import VisitsPage from "@/pages/Visits/VisitsPage";
+import PatientPortalPage from "@/pages/PatientPortal/PatientPortalPage";
+import DoctorPortalPage from "@/pages/DoctorPortal/DoctorPortalPage";
 
 const pages = {
   landing: LandingPage,
@@ -33,6 +35,8 @@ const pages = {
   doctors: DoctorsPage,
   services: ServicesPage,
   visits: VisitsPage,
+  patientPortal: PatientPortalPage,
+  doctorPortal: DoctorPortalPage,
 };
 
 const navigationItems = [
@@ -42,6 +46,8 @@ const navigationItems = [
   { id: "visits", label: "سجل الزيارات", icon: ClipboardList },
   { id: "services", label: "الخدمات والأسعار", icon: BadgeDollarSign },
   { id: "doctors", label: "الأطباء", icon: Stethoscope },
+  { id: "patientPortal", label: "بوابة المريض", icon: Users },
+  { id: "doctorPortal", label: "بوابة الطبيب", icon: Stethoscope },
 ];
 
 export default function App() {
@@ -92,7 +98,7 @@ export default function App() {
               </button>
             </div>
 
-            <nav className="flex-1 space-y-1 px-3">
+            <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
               {navigationItems.map((item) => (
                 <button
                   key={item.id}
@@ -126,10 +132,7 @@ export default function App() {
 
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="flex items-center gap-3 border-b bg-card px-4 py-3 md:hidden">
-              <button
-                onClick={() => setMobileOpen(true)}
-                aria-label="القائمة"
-              >
+              <button onClick={() => setMobileOpen(true)} aria-label="القائمة">
                 <Menu className="h-6 w-6" />
               </button>
               <span className="font-display font-bold">عيادة الابتسامة</span>
