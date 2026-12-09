@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CrudPage } from "@/components/CrudPage";
+import { CrudPage } from "@/components/shared/CrudPage";
 import { money } from "@/lib/labels";
 
 export const Route = createFileRoute("/_panel/services")({

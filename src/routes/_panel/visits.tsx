@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CrudPage, useOptions } from "@/components/CrudPage";
+import { CrudPage, useOptions } from "@/components/shared/CrudPage";
 import { useTable } from "@/lib/mock-db";
 import { money } from "@/lib/labels";
 import { triggerWebhook } from "@/lib/webhooks";

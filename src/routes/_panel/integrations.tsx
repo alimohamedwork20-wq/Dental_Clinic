@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Send, Save, Copy, Bot } from "lucide-react";
 import { toast } from "sonner";
-import { CrudPage } from "@/components/CrudPage";
+import { CrudPage } from "@/components/shared/CrudPage";
 import { db, useSettings } from "@/lib/mock-db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

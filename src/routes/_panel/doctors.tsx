@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CrudPage } from "@/components/CrudPage";
+import { CrudPage } from "@/components/shared/CrudPage";
 
 export const Route = createFileRoute("/_panel/doctors")({
   head: () => ({

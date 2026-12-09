@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { toast } from "sonner";
-import { db, useTable, type Table } from "@/lib/mock-db";
+import { db, useTable } from "@/lib/mock-db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,38 +13,13 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export type Field = {
-  name: string;
-  label: string;
-  type?: "text" | "number" | "date" | "time" | "textarea" | "switch" | "select" | "email" | "tel" | "url";
-  options?: { value: string; label: string }[];
-  required?: boolean;
-  full?: boolean;
-};
-export type Column = { label: string; render: (row: any) => ReactNode };
-
-type Props = {
-  title: string;
-  subtitle?: string;
-  table: Table;
-  sort?: (a: any, b: any) => number;
-  fields: Field[];
-  columns: Column[];
-  searchKeys?: string[];
-  defaults?: Record<string, any>;
-  addLabel?: string;
-  onSaved?: (row: any, isNew: boolean) => void;
-  extraActions?: (row: any) => ReactNode;
-  readOnly?: boolean;
-};
-
-export function CrudPage(p: Props) {
+export function CrudPage(p) {
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<any | null>(null);
-  const [form, setForm] = useState<Record<string, any>>({});
-  const [del, setDel] = useState<any | null>(null);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState({});
+  const [del, setDel] = useState(null);
   const [q, setQ] = useState("");
-  const all = useTable(p.table) as any[];
+  const all = useTable(p.table);
   const data = p.sort ? [...all].sort(p.sort) : all;
   const isLoading = false;
 
@@ -53,9 +28,9 @@ export function CrudPage(p: Props) {
     : data;
 
   const openNew = () => { setEditing(null); setForm({ ...(p.defaults ?? {}) }); setOpen(true); };
-  const openEdit = (row: any) => {
+  const openEdit = (row) => {
     setEditing(row);
-    const f: Record<string, any> = {};
+    const f = {};
     p.fields.forEach((fl) => (f[fl.name] = row[fl.name] ?? (fl.type === "switch" ? false : "")));
     setForm(f);
     setOpen(true);
@@ -63,14 +38,14 @@ export function CrudPage(p: Props) {
 
   const save = async () => {
     for (const f of p.fields) if (f.required && !form[f.name]) return void toast.error(`حقل "${f.label}" مطلوب`);
-    const payload: Record<string, any> = {};
+    const payload = {};
     p.fields.forEach((f) => {
       const v = form[f.name];
       payload[f.name] = v === "" || v === undefined ? (f.type === "switch" ? false : null) : f.type === "number" ? Number(v) : v;
     });
-    let row: any;
-    if (editing) { db.update(p.table, editing.id, payload as any); row = { ...editing, ...payload }; }
-    else row = db.create(p.table, payload as any);
+    let row;
+    if (editing) { db.update(p.table, editing.id, payload); row = { ...editing, ...payload }; }
+    else row = db.create(p.table, payload);
     toast.success(editing ? "تم التعديل" : "تمت الإضافة");
     setOpen(false);
     p.onSaved?.(row, !editing);
@@ -94,9 +69,7 @@ export function CrudPage(p: Props) {
             <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث..." className="w-56 pr-9 bg-card" />
           </div>
-          {!p.readOnly && (
-            <Button onClick={openNew}><Plus className="h-4 w-4" />{p.addLabel ?? "إضافة"}</Button>
-          )}
+          {!p.readOnly && <Button onClick={openNew}><Plus className="h-4 w-4" />{p.addLabel ?? "إضافة"}</Button>}
         </div>
       </div>
 
@@ -165,16 +138,12 @@ export function CrudPage(p: Props) {
   );
 }
 
-export function FieldInput({ f, value, onChange }: { f: Field; value: any; onChange: (v: any) => void }) {
+export function FieldInput({ f, value, onChange }) {
   if (f.type === "textarea") return <Textarea value={value ?? ""} onChange={(e) => onChange(e.target.value)} rows={3} />;
   if (f.type === "switch") return <div className="pt-1"><Switch checked={!!value} onCheckedChange={onChange} /></div>;
   if (f.type === "select")
     return (
-      <select
-        value={value ?? ""}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-      >
+      <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
         <option value="">— اختر —</option>
         {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -182,7 +151,7 @@ export function FieldInput({ f, value, onChange }: { f: Field; value: any; onCha
   return <Input type={f.type ?? "text"} value={value ?? ""} onChange={(e) => onChange(e.target.value)} dir={f.type === "tel" || f.type === "email" || f.type === "url" ? "ltr" : undefined} />;
 }
 
-export function useOptions(table: "patients" | "doctors" | "services") {
-  const rows = useTable(table) as any[];
+export function useOptions(table) {
+  const rows = useTable(table);
   return rows.map((r) => ({ value: r.id, label: r.full_name ?? r.name }));
 }

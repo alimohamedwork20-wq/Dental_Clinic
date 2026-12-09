@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState } from "react";
 import { Plus, Pencil, Trash2, Check, X, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
 import { db, useTable, type Appointment } from "@/lib/mock-db";
-import { useOptions, FieldInput, type Field } from "@/components/CrudPage";
+import { useOptions, FieldInput } from "@/components/shared/CrudPage";
 import { StatusBadge, SourceBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -58,7 +58,7 @@ function Appointments() {
     return [...m.entries()];
   }, [appts, range, status]);
 
-  const fields: Field[] = [
+  const fields = [
     { name: "patient_id", label: "المريض", type: "select", options: patients, required: true },
     { name: "service_id", label: "الخدمة", type: "select", options: services },
     { name: "doctor_id", label: "الطبيب", type: "select", options: doctors },

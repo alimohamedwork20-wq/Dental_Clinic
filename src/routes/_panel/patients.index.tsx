@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
-import { CrudPage } from "@/components/CrudPage";
+import { CrudPage } from "@/components/shared/CrudPage";
 import { SourceBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { triggerWebhook } from "@/lib/webhooks";
