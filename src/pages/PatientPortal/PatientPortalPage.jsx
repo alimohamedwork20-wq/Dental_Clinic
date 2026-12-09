@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Clock3, UserRound, Stethoscope, ClipboardList, Plus, ArrowUpLeft, Phone, Mail, MapPin, HeartPulse } from "lucide-react";
+import { CalendarDays, Clock3, UserRound, Stethoscope, ClipboardList, Plus, ArrowUpLeft, Phone, Mail, MapPin, HeartPulse, Camera, Pencil, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { db, useTable } from "@/lib/mock-db";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { STATUS_LABELS, money } from "@/lib/labels";
+import { compressProfileImage } from "@/lib/profile-image";
 
 const PATIENT_ID = "p1";
 const TABS = [
@@ -34,8 +35,50 @@ export default function PatientPortalPage() {
   const myVisits = visits.filter((v) => v.patient_id === patientId).sort((a, b) => b.visit_date.localeCompare(a.visit_date));
   const [form, setForm] = useState({ doctor_id: "", service_id: "", appointment_date: today(), appointment_time: "10:00", notes: "" });
   const [filter, setFilter] = useState("all");
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({ full_name: "", phone: "", email: "", gender: "", birth_date: "", address: "", avatar_url: "" });
   const doctorName = (id) => doctors.find((d) => d.id === id)?.name ?? "سيتم تحديد الطبيب";
   const serviceName = (id) => services.find((s) => s.id === id)?.name ?? "خدمة غير محددة";
+  const startProfileEdit = () => {
+    setProfileForm({
+      full_name: patient.full_name || "",
+      phone: patient.phone || "",
+      email: patient.email || "",
+      gender: patient.gender || "",
+      birth_date: patient.birth_date || "",
+      address: patient.address || "",
+      avatar_url: patient.avatar_url || "",
+    });
+    setEditingProfile(true);
+  };
+  const saveProfile = () => {
+    if (!profileForm.full_name.trim() || !profileForm.phone.trim()) {
+      toast.error("الاسم ورقم الهاتف مطلوبان");
+      return;
+    }
+    db.update("patients", patientId, {
+      full_name: profileForm.full_name.trim(),
+      phone: profileForm.phone.trim(),
+      email: profileForm.email.trim(),
+      gender: profileForm.gender,
+      birth_date: profileForm.birth_date,
+      address: profileForm.address.trim(),
+      avatar_url: profileForm.avatar_url,
+    });
+    setEditingProfile(false);
+    toast.success("تم حفظ بياناتك الشخصية");
+  };
+  const handleAvatarChange = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const avatar_url = await compressProfileImage(file);
+      setProfileForm((current) => ({ ...current, avatar_url }));
+    } catch (error) {
+      toast.error(error.message || "تعذر رفع الصورة");
+    }
+    event.target.value = "";
+  };
 
   const book = () => {
     if (!form.service_id || !form.appointment_date || !form.appointment_time) {
@@ -112,16 +155,37 @@ export default function PatientPortalPage() {
       </section>}
 
       {tab === "profile" && <section className="max-w-3xl rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
-        <div className="mb-6 flex items-center gap-4"><div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary"><UserRound className="h-7 w-7" /></div><div><h2 className="text-xl font-bold">{patient.full_name}</h2><p className="text-sm text-muted-foreground">الملف الشخصي للمريض</p></div></div>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary/10 text-primary">
+              {(editingProfile ? profileForm.avatar_url : patient.avatar_url) ? <img src={editingProfile ? profileForm.avatar_url : patient.avatar_url} alt="الصورة الشخصية للمريض" className="h-full w-full object-cover" /> : <UserRound className="h-9 w-9" />}
+            </div>
+            <div><h2 className="text-xl font-bold">{patient.full_name}</h2><p className="text-sm text-muted-foreground">الملف الشخصي للمريض</p></div>
+          </div>
+          {!editingProfile ? <Button onClick={startProfileEdit}><Pencil className="ml-2 h-4 w-4" />تعديل الملف</Button> : <div className="flex gap-2"><Button variant="outline" onClick={() => setEditingProfile(false)}><X className="ml-1 h-4 w-4" />إلغاء</Button><Button onClick={saveProfile}><Save className="ml-1 h-4 w-4" />حفظ التغييرات</Button></div>}
+        </div>
+        {editingProfile ? <>
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-secondary/50 p-4">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border bg-card px-4 py-2 text-sm font-medium hover:bg-muted"><Camera className="h-4 w-4 text-primary" />اختيار صورة شخصية<input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} /></label>
+            <span className="text-xs text-muted-foreground">JPG أو PNG أو WebP — بحد أقصى 5 ميجابايت. سيتم تصغير الصورة تلقائياً.</span>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="الاسم بالكامل"><Input value={profileForm.full_name} onChange={(e) => setProfileForm({ ...profileForm, full_name: e.target.value })} /></Field>
+            <Field label="رقم الهاتف"><Input value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} /></Field>
+            <Field label="البريد الإلكتروني"><Input type="email" value={profileForm.email} onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })} /></Field>
+            <Field label="النوع"><select value={profileForm.gender} onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })} className="h-10 w-full rounded-xl border bg-background px-3 text-sm"><option value="">غير محدد</option><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select></Field>
+            <Field label="تاريخ الميلاد"><Input type="date" value={profileForm.birth_date} onChange={(e) => setProfileForm({ ...profileForm, birth_date: e.target.value })} /></Field>
+            <Field label="العنوان"><Input value={profileForm.address} onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })} /></Field>
+          </div>
+        </> : <div className="grid gap-5 sm:grid-cols-2">
           <Info icon={Phone} label="رقم الهاتف" value={patient.phone} />
           <Info icon={Mail} label="البريد الإلكتروني" value={patient.email || "غير مسجل"} />
           <Info icon={UserRound} label="النوع" value={patient.gender || "غير محدد"} />
           <Info icon={CalendarDays} label="تاريخ الميلاد" value={patient.birth_date || "غير مسجل"} />
           <Info icon={MapPin} label="العنوان" value={patient.address || "غير مسجل"} />
           <Info icon={HeartPulse} label="ملاحظات طبية" value={patient.medical_notes || "لا توجد ملاحظات مسجلة"} />
-        </div>
-        <p className="mt-6 rounded-xl bg-secondary/60 p-3 text-xs leading-6 text-muted-foreground">هذه نسخة تجريبية للواجهة؛ تعديل البيانات الشخصية سيتم ربطه بخدمة الحساب والملف الشخصي عند توصيل الـ API.</p>
+        </div>}
+        <p className="mt-6 rounded-xl bg-secondary/60 p-3 text-xs leading-6 text-muted-foreground">يمكنك تعديل بيانات التواصل والصورة الشخصية. الملاحظات الطبية تظل ضمن السجل الطبي وتُدار من خلال العيادة.</p>
       </section>}
     </div>
   );
