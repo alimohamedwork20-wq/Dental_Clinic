@@ -1,4 +1,3 @@
-import { useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,10 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { db } from "@/lib/mock-db";
 import { toast } from "sonner";
+import { useNavigation } from "@/context/NavigationContext";
+import AppLink from "@/components/AppLink";
 
 // Mock login: replace with a real auth call when the backend is ready.
 export default function AuthPage() {
-  const nav = useNavigate();
+  const { navigate } = useNavigation();
   const [f, setF] = useState({ email: "", password: "", full_name: "", phone: "" });
   const set = (k) => (e) =>
     setF((s) => ({ ...s, [k]: e.target.value }));
@@ -23,13 +24,13 @@ export default function AuthPage() {
       email: f.email,
     });
     toast.success("تم إنشاء ملف المريض");
-    nav({ to: "/dashboard" });
+    navigate("dashboard");
   };
 
   return (
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-secondary via-background to-accent px-4">
       <div className="w-full max-w-md rounded-3xl border bg-card p-8 shadow-xl">
-        <Link
+        <AppLink
           to="/"
           className="mb-6 flex items-center justify-center gap-2 font-display text-xl font-bold"
         >
@@ -37,7 +38,7 @@ export default function AuthPage() {
             <Sparkles className="h-5 w-5" />
           </span>
           عيادة الابتسامة
-        </Link>
+        </AppLink>
         <Tabs defaultValue="in" dir="rtl">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="in">تسجيل الدخول</TabsTrigger>
@@ -52,7 +53,7 @@ export default function AuthPage() {
               <Label>كلمة المرور</Label>
               <Input dir="ltr" type="password" value={f.password} onChange={set("password")} />
             </div>
-            <Button className="w-full" onClick={() => nav({ to: "/dashboard" })}>
+            <Button className="w-full" onClick={() => navigate("dashboard")}>
               دخول
             </Button>
             <p className="text-center text-xs text-muted-foreground">
