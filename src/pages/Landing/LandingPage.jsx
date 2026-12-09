@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
 import { CalendarCheck, FileHeart, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import AppLink from "@/components/AppLink";
 
 export default function LandingPage() {
   return (
@@ -10,7 +10,7 @@ export default function LandingPage() {
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Sparkles className="h-5 w-5" /></span>
           عيادة الابتسامة
         </div>
-        <Button asChild variant="outline"><Link to="/auth">تسجيل الدخول</Link></Button>
+        <Button asChild variant="outline"><AppLink to="/auth">تسجيل الدخول</AppLink></Button>
       </header>
 
       <main className="mx-auto max-w-6xl px-6 pb-20 pt-10">
@@ -24,8 +24,8 @@ export default function LandingPage() {
               أنشئ ملفك الطبي، اختر الخدمة والوقت المناسب، وتابع زياراتك وعلاجك من مكان واحد.
             </p>
             <div className="mt-8 flex gap-3">
-              <Button asChild size="lg"><Link to="/auth">احجز موعدك الآن</Link></Button>
-              <Button asChild size="lg" variant="secondary"><Link to="/auth">دخول الموظفين</Link></Button>
+              <Button asChild size="lg"><AppLink to="/auth">احجز موعدك الآن</AppLink></Button>
+              <Button asChild size="lg" variant="secondary"><AppLink to="/auth">دخول الموظفين</AppLink></Button>
             </div>
           </div>
           <div className="relative rounded-3xl bg-gradient-to-br from-primary to-sidebar p-8 text-primary-foreground shadow-xl">
