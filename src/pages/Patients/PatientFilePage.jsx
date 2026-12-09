@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
 import { ArrowRight, Phone, Mail, MapPin, Cake, AlertTriangle } from "lucide-react";
 import { useTable } from "@/lib/mock-db";
 import { StatusBadge } from "@/components/StatusBadge";
 import { money } from "@/lib/labels";
+import AppLink from "@/components/AppLink";
 
 export default function PatientFilePage({ id }) {
   const p = useTable("patients").find((x) => x.id === id);
@@ -12,11 +12,11 @@ export default function PatientFilePage({ id }) {
   const doctors = useTable("doctors");
   const nm = (list, i) => list.find((x) => x.id === i)?.name ?? "—";
 
-  if (!p) return <div className="text-center text-muted-foreground">المريض غير موجود. <Link to="/patients" className="text-primary">العودة</Link></div>;
+  if (!p) return <div className="text-center text-muted-foreground">المريض غير موجود. <AppLink to="/patients" className="text-primary">العودة</AppLink></div>;
 
   return (
     <div className="space-y-6">
-      <Link to="/patients" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowRight className="h-4 w-4" /> سجلات المرضى</Link>
+      <AppLink to="/patients" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowRight className="h-4 w-4" /> سجلات المرضى</AppLink>
       <div className="rounded-2xl border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground">{p.full_name[0]}</div>
