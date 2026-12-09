@@ -1,9 +1,9 @@
-import { Link } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { CrudPage } from "@/components/shared/CrudPage";
 import { Button } from "@/components/ui/button";
 import CreatePatientModal from "@/pages/Patients/CreatePatientModal";
 import EditPatientModal from "@/pages/Patients/EditPatientModal";
+import AppLink from "@/components/AppLink";
 
 export const patientFields = [
   { name: "full_name", label: "الاسم الكامل", required: true },
@@ -34,7 +34,7 @@ export default function PatientsPage() {
       ]}
       extraActions={(r) => (
         <Button asChild size="icon" variant="ghost" aria-label="الملف">
-          <Link to="/patients/$id" params={{ id: r.id }}><FileText className="h-4 w-4 text-primary" /></Link>
+          <AppLink to="/patients/$id" params={{ id: r.id }}><FileText className="h-4 w-4 text-primary" /></AppLink>
         </Button>
       )}
     />
