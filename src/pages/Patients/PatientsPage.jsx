@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { CrudPage } from "@/components/shared/CrudPage";
 import { Button } from "@/components/ui/button";
+import CreatePatientModal from "@/pages/Patients/CreatePatientModal";
+import EditPatientModal from "@/pages/Patients/EditPatientModal";
 
 export const patientFields = [
   { name: "full_name", label: "الاسم الكامل", required: true },
@@ -16,6 +18,8 @@ export const patientFields = [
 export default function PatientsPage() {
   return (
     <CrudPage
+      CreateModal={CreatePatientModal}
+      EditModal={EditPatientModal}
       title="سجلات المرضى"
       subtitle="ملفات مبسطة لكل مريض"
       table="patients"

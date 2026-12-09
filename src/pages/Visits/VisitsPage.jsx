@@ -1,6 +1,8 @@
 import { CrudPage, useOptions } from "@/components/shared/CrudPage";
 import { useTable } from "@/lib/mock-db";
 import { money } from "@/lib/labels";
+import CreateVisitModal from "@/pages/Visits/CreateVisitModal";
+import EditVisitModal from "@/pages/Visits/EditVisitModal";
 
 export default function VisitsPage() {
   const patients = useOptions("patients");
@@ -12,6 +14,8 @@ export default function VisitsPage() {
 
   return (
     <CrudPage
+      CreateModal={CreateVisitModal}
+      EditModal={EditVisitModal}
       title="سجل زيارات الطبيب"
       subtitle="تدوين التشخيص والعلاج لكل زيارة"
       table="visits"

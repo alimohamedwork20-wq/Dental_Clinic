@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import CrudFormModal from "@/components/shared/CrudFormModal";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -22,6 +22,7 @@ export function CrudPage(p) {
   const all = useTable(p.table);
   const data = p.sort ? [...all].sort(p.sort) : all;
   const isLoading = false;
+  const FormModal = editing ? (p.EditModal ?? CrudFormModal) : (p.CreateModal ?? CrudFormModal);
 
   const rows = q
     ? data.filter((r) => (p.searchKeys ?? ["name"]).some((k) => String(r[k] ?? "").includes(q)))
@@ -104,23 +105,15 @@ export function CrudPage(p) {
         </div>
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl" dir="rtl">
-          <DialogHeader><DialogTitle>{editing ? "تعديل" : p.addLabel ?? "إضافة"}</DialogTitle></DialogHeader>
-          <div className="grid gap-4 sm:grid-cols-2 max-h-[65vh] overflow-y-auto p-1">
-            {p.fields.map((f) => (
-              <div key={f.name} className={f.full || f.type === "textarea" ? "sm:col-span-2 space-y-1.5" : "space-y-1.5"}>
-                <Label>{f.label}{f.required && <span className="text-destructive"> *</span>}</Label>
-                <FieldInput f={f} value={form[f.name]} onChange={(v) => setForm((s) => ({ ...s, [f.name]: v }))} />
-              </div>
-            ))}
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setOpen(false)}>إلغاء</Button>
-            <Button onClick={save}>حفظ</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormModal
+        title={editing ? "تعديل" : p.addLabel ?? "إضافة"}
+        open={open}
+        onOpenChange={setOpen}
+        fields={p.fields}
+        form={form}
+        setForm={setForm}
+        onSave={save}
+      />
 
       <AlertDialog open={!!del} onOpenChange={(o) => !o && setDel(null)}>
         <AlertDialogContent dir="rtl">

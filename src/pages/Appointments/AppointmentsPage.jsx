@@ -2,13 +2,13 @@ import { Fragment, useMemo, useState } from "react";
 import { Plus, Pencil, Trash2, Check, X, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
 import { db, useTable } from "@/lib/mock-db";
-import { useOptions, FieldInput } from "@/components/shared/CrudPage";
+import { useOptions } from "@/components/shared/CrudPage";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import CreateAppointmentModal from "@/pages/Appointments/CreateAppointmentModal";
+import EditAppointmentModal from "@/pages/Appointments/EditAppointmentModal";
 
 export default function AppointmentsPage() {
   const appts = useTable("appointments");
@@ -21,6 +21,7 @@ export default function AppointmentsPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
   const lbl = (o, id) => o.find((x) => x.value === id)?.label ?? "—";
+  const FormModal = editing ? EditAppointmentModal : CreateAppointmentModal;
 
   const groups = useMemo(() => {
     const t = today();
@@ -44,7 +45,7 @@ export default function AppointmentsPage() {
     { name: "notes", label: "ملاحظات", type: "textarea" },
   ];
 
-  const openNew = () => { setEditing(null); setForm({ appointment_date: today(), appointment_time: "10:00", status: "pending", source: "staff" }); setOpen(true); };
+  const openNew = () => { setEditing(null); setForm({ appointment_date: today(), appointment_time: "10:00", status: "pending" }); setOpen(true); };
   const openEdit = (a) => { setEditing(a); setForm({ ...a }); setOpen(true); };
   const save = () => {
     for (const f of fields) if (f.required && !form[f.name]) return void toast.error(`حقل "${f.label}" مطلوب`);
@@ -123,23 +124,7 @@ export default function AppointmentsPage() {
         </div>
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl" dir="rtl">
-          <DialogHeader><DialogTitle>{editing ? "تعديل الموعد" : "حجز موعد جديد"}</DialogTitle></DialogHeader>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {fields.map((f) => (
-              <div key={f.name} className={f.type === "textarea" ? "sm:col-span-2 space-y-1.5" : "space-y-1.5"}>
-                <Label>{f.label}{f.required && <span className="text-destructive"> *</span>}</Label>
-                <FieldInput f={f} value={form[f.name]} onChange={(v) => setForm((s) => ({ ...s, [f.name]: v }))} />
-              </div>
-            ))}
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setOpen(false)}>إلغاء</Button>
-            <Button onClick={save}>حفظ</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormModal open={open} onOpenChange={setOpen} fields={fields} form={form} setForm={setForm} onSave={save} />
     </div>
   );
 }

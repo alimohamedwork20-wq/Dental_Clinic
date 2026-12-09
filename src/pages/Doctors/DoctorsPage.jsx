@@ -1,8 +1,12 @@
 import { CrudPage } from "@/components/shared/CrudPage";
+import CreateDoctorModal from "@/pages/Doctors/CreateDoctorModal";
+import EditDoctorModal from "@/pages/Doctors/EditDoctorModal";
 
 export default function DoctorsPage() {
   return (
     <CrudPage
+      CreateModal={CreateDoctorModal}
+      EditModal={EditDoctorModal}
       title="الأطباء"
       table="doctors"
       addLabel="إضافة طبيب"

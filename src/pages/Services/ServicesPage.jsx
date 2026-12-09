@@ -1,9 +1,13 @@
 import { CrudPage } from "@/components/shared/CrudPage";
 import { money } from "@/lib/labels";
+import CreateServiceModal from "@/pages/Services/CreateServiceModal";
+import EditServiceModal from "@/pages/Services/EditServiceModal";
 
 export default function ServicesPage() {
   return (
     <CrudPage
+      CreateModal={CreateServiceModal}
+      EditModal={EditServiceModal}
       title="الخدمات والأسعار"
       subtitle="الخدمات المقدمة في العيادة مع أسعارها"
       table="services"
