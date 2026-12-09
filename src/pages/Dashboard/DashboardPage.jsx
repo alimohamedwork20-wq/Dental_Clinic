@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
 import { CalendarDays, Users, Clock, Stethoscope } from "lucide-react";
 import { useTable } from "@/lib/mock-db";
 import { StatusBadge } from "@/components/StatusBadge";
+import AppLink from "@/components/AppLink";
 
 export default function DashboardPage() {
   const appts = useTable("appointments");
@@ -40,7 +40,7 @@ export default function DashboardPage() {
       <div className="rounded-2xl border bg-card p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">مواعيد اليوم</h2>
-          <Link to="/appointments" className="text-sm text-primary hover:underline">عرض كل المواعيد</Link>
+          <AppLink to="/appointments" className="text-sm text-primary hover:underline">عرض كل المواعيد</AppLink>
         </div>
         {todays.length === 0 ? (
           <p className="py-6 text-center text-muted-foreground">لا توجد مواعيد اليوم</p>
