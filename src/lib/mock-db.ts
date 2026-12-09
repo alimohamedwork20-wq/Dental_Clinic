@@ -1,8 +1,8 @@
 // Mock data layer. Every page talks to `db` only — swap these functions for real API calls later.
 import { useSyncExternalStore } from "react";
 
-export type Patient = { id: string; full_name: string; phone: string; email?: string; gender?: string; birth_date?: string; address?: string; medical_notes?: string; created_at: string };
-export type Doctor = { id: string; name: string; specialty?: string; phone?: string; active: boolean; created_at: string };
+export type Patient = { id: string; full_name: string; phone: string; email?: string; gender?: string; birth_date?: string; address?: string; medical_notes?: string; avatar_url?: string; created_at: string };
+export type Doctor = { id: string; name: string; specialty?: string; phone?: string; email?: string; bio?: string; avatar_url?: string; active: boolean; created_at: string };
 export type Service = { id: string; name: string; description?: string; price: number; duration_minutes: number; active: boolean; created_at: string };
 export type Appointment = { id: string; patient_id: string; doctor_id?: string; service_id?: string; appointment_date: string; appointment_time: string; status: "pending" | "confirmed" | "completed" | "cancelled"; notes?: string; created_at: string };
 export type Visit = { id: string; patient_id: string; doctor_id?: string; service_id?: string; visit_date: string; diagnosis?: string; treatment?: string; notes?: string; cost: number; created_at: string };
