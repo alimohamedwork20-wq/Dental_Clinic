@@ -62,6 +62,13 @@ export default function App() {
 
   const ActivePage = pages[location.page];
   const isPanel = !["landing", "auth"].includes(location.page);
+  const isPatientPortal = location.page === "patientPortal";
+  const isDoctorPortal = location.page === "doctorPortal";
+  const visibleNavigationItems = isPatientPortal
+    ? [{ id: "patientPortal", label: "بوابة المريض", icon: Users }]
+    : isDoctorPortal
+      ? [{ id: "doctorPortal", label: "بوابة الطبيب", icon: Stethoscope }]
+      : navigationItems;
 
   return (
     <NavigationContext.Provider value={{ ...location, navigate }}>
@@ -99,7 +106,7 @@ export default function App() {
             </div>
 
             <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-              {navigationItems.map((item) => (
+              {visibleNavigationItems.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -117,7 +124,7 @@ export default function App() {
             </nav>
 
             <div className="border-t border-sidebar-border p-4">
-              <div className="mb-1 text-sm font-semibold">مدير العيادة</div>
+              <div className="mb-1 text-sm font-semibold">{isPatientPortal ? "حساب المريض" : isDoctorPortal ? "حساب الطبيب" : "مدير العيادة"}</div>
               <div className="mb-3 text-xs opacity-70">وضع تجريبي — بيانات وهمية</div>
               <button
                 type="button"
