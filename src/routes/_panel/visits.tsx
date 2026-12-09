@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CrudPage, useOptions } from "@/components/shared/CrudPage";
 import { useTable } from "@/lib/mock-db";
 import { money } from "@/lib/labels";
-import { triggerWebhook } from "@/lib/webhooks";
 
 export const Route = createFileRoute("/_panel/visits")({
   head: () => ({
@@ -35,7 +34,6 @@ function Visits() {
       sort={(a, b) => b.visit_date.localeCompare(a.visit_date)}
       searchKeys={["diagnosis", "treatment", "_patient"]}
       defaults={{ visit_date: new Date().toISOString().slice(0, 10), cost: 0 }}
-      onSaved={(row, isNew) => isNew && triggerWebhook("visit.created", row)}
       fields={[
         { name: "patient_id", label: "المريض", type: "select", options: patients, required: true },
         { name: "doctor_id", label: "الطبيب", type: "select", options: doctors },

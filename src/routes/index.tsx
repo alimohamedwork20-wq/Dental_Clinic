@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, Bot, FileHeart, Sparkles } from "lucide-react";
+import { CalendarCheck, FileHeart, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "عيادة الابتسامة | نظام إدارة عيادة الأسنان" },
-      { name: "description", content: "احجز موعدك في عيادة الأسنان وتابع ملفك الطبي بسهولة، مع حجز وتأكيد عبر المساعد الذكي." },
+      { name: "description", content: "احجز موعدك في عيادة الأسنان وتابع ملفك الطبي بسهولة، ." },
       { property: "og:title", content: "عيادة الابتسامة لطب الأسنان" },
       { property: "og:description", content: "حجز المواعيد وملفات المرضى والخدمات في نظام عربي بسيط." },
       { property: "og:type", content: "website" },
@@ -47,7 +47,6 @@ function Landing() {
               {[
                 { icon: FileHeart, t: "ملف طبي مبسط", d: "بياناتك وزياراتك محفوظة بأمان" },
                 { icon: CalendarCheck, t: "حجز وتأكيد فوري", d: "جدول مواعيد منظم بالتاريخ" },
-                { icon: Bot, t: "مساعد ذكي", d: "احجز وأكّد موعدك عبر المحادثة" },
               ].map((x) => (
                 <div key={x.t} className="flex items-center gap-4 rounded-2xl bg-card/10 p-4 backdrop-blur">
                   <x.icon className="h-8 w-8 shrink-0" />

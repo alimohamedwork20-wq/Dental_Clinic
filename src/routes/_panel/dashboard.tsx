@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, Users, Clock, Bot } from "lucide-react";
+import { CalendarDays, Users, Clock, Stethoscope } from "lucide-react";
 import { useTable } from "@/lib/mock-db";
 import { StatusBadge } from "@/components/StatusBadge";
 
@@ -25,14 +25,13 @@ function Dashboard() {
   const today = new Date().toISOString().slice(0, 10);
   const todays = appts.filter((a) => a.appointment_date === today).sort((a, b) => a.appointment_time.localeCompare(b.appointment_time));
   const pending = appts.filter((a) => a.status === "pending").length;
-  const viaAgent = appts.filter((a) => a.source === "agent").length;
   const name = (list: any[], id?: string) => list.find((x) => x.id === id)?.full_name ?? list.find((x) => x.id === id)?.name ?? "—";
 
   const stats = [
     { label: "مواعيد اليوم", value: todays.length, icon: CalendarDays, cls: "bg-primary/10 text-primary" },
     { label: "بانتظار التأكيد", value: pending, icon: Clock, cls: "bg-warning/15 text-warning" },
     { label: "عدد المرضى", value: patients.length, icon: Users, cls: "bg-success/15 text-success" },
-    { label: "حجوزات الوكيل الذكي", value: viaAgent, icon: Bot, cls: "bg-accent text-accent-foreground" },
+    { label: "عدد الأطباء", value: doctors.length, icon: Stethoscope, cls: "bg-accent text-accent-foreground" },
   ];
 
   return (

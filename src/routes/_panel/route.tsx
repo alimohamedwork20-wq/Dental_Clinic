@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, ClipboardList, BadgeDollarSign,
-  Webhook, LogOut, Sparkles, Menu, X,
+  LogOut, Sparkles, Menu, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,6 @@ const items = [
   { to: "/visits", label: "سجل الزيارات", icon: ClipboardList },
   { to: "/services", label: "الخدمات والأسعار", icon: BadgeDollarSign },
   { to: "/doctors", label: "الأطباء", icon: Stethoscope },
-  { to: "/integrations", label: "إعدادات الربط (N8N)", icon: Webhook },
 ] as const;
 
 function Layout() {

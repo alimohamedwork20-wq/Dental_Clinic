@@ -4,12 +4,11 @@ import { Plus, Pencil, Trash2, Check, X, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
 import { db, useTable, type Appointment } from "@/lib/mock-db";
 import { useOptions, FieldInput } from "@/components/shared/CrudPage";
-import { StatusBadge, SourceBadge } from "@/components/StatusBadge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { STATUS_LABELS } from "@/lib/labels";
-import { triggerWebhook } from "@/lib/webhooks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_panel/appointments")({
@@ -73,13 +72,12 @@ function Appointments() {
   const save = () => {
     for (const f of fields) if (f.required && !form[f.name]) return void toast.error(`حقل "${f.label}" مطلوب`);
     if (editing) db.update("appointments", editing.id, form);
-    else { const r = db.create("appointments", { source: "staff", ...form } as any); triggerWebhook("appointment.created", r); }
+    else db.create("appointments", form as any);
     toast.success("تم الحفظ");
     setOpen(false);
   };
   const setSt = (a: Appointment, s: Appointment["status"]) => {
     db.update("appointments", a.id, { status: s });
-    if (s === "confirmed" || s === "cancelled") triggerWebhook(`appointment.${s}`, { ...a, status: s });
     toast.success(`تم تغيير الحالة إلى: ${STATUS_LABELS[s]}`);
   };
 
@@ -110,15 +108,15 @@ function Appointments() {
           <table className="w-full text-sm">
             <thead className="bg-secondary/60 text-secondary-foreground">
               <tr>
-                {["الوقت", "المريض", "الخدمة", "الطبيب", "المصدر", "الحالة", "إجراءات"].map((h) => <th key={h} className="px-4 py-3 text-right font-semibold">{h}</th>)}
+                {["الوقت", "المريض", "الخدمة", "الطبيب", "الحالة", "إجراءات"].map((h) => <th key={h} className="px-4 py-3 text-right font-semibold">{h}</th>)}
               </tr>
             </thead>
             <tbody>
-              {groups.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">لا توجد مواعيد</td></tr>}
+              {groups.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">لا توجد مواعيد</td></tr>}
               {groups.map(([date, list]) => (
                 <Fragment key={date}>
                   <tr className="bg-primary/5">
-                    <td colSpan={7} className="px-4 py-2 font-semibold text-primary">
+                    <td colSpan={6} className="px-4 py-2 font-semibold text-primary">
                       {new Date(date + "T00:00").toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                       <span className="mr-2 text-xs font-normal text-muted-foreground">({list.length} موعد)</span>
                     </td>
@@ -129,7 +127,6 @@ function Appointments() {
                       <td className="px-4 py-3 font-medium">{lbl(patients, a.patient_id)}</td>
                       <td className="px-4 py-3">{lbl(services, a.service_id)}</td>
                       <td className="px-4 py-3">{lbl(doctors, a.doctor_id)}</td>
-                      <td className="px-4 py-3"><SourceBadge source={a.source} /></td>
                       <td className="px-4 py-3"><StatusBadge status={a.status} /></td>
                       <td className="px-4 py-2">
                         <div className="flex gap-1">
