@@ -1,0 +1,145 @@
+import { useState } from "react";
+import {
+  LayoutDashboard,
+  Users,
+  CalendarDays,
+  Stethoscope,
+  ClipboardList,
+  BadgeDollarSign,
+  LogOut,
+  Sparkles,
+  Menu,
+  X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { NavigationContext } from "@/context/NavigationContext";
+import LandingPage from "@/pages/Landing/LandingPage";
+import AuthPage from "@/pages/Auth/AuthPage";
+import DashboardPage from "@/pages/Dashboard/DashboardPage";
+import AppointmentsPage from "@/pages/Appointments/AppointmentsPage";
+import PatientsPage from "@/pages/Patients/PatientsPage";
+import PatientFilePage from "@/pages/Patients/PatientFilePage";
+import DoctorsPage from "@/pages/Doctors/DoctorsPage";
+import ServicesPage from "@/pages/Services/ServicesPage";
+import VisitsPage from "@/pages/Visits/VisitsPage";
+
+const pages = {
+  landing: LandingPage,
+  auth: AuthPage,
+  dashboard: DashboardPage,
+  appointments: AppointmentsPage,
+  patients: PatientsPage,
+  patientFile: PatientFilePage,
+  doctors: DoctorsPage,
+  services: ServicesPage,
+  visits: VisitsPage,
+};
+
+const navigationItems = [
+  { id: "dashboard", label: "الرئيسية", icon: LayoutDashboard },
+  { id: "appointments", label: "المواعيد والحجوزات", icon: CalendarDays },
+  { id: "patients", label: "سجلات المرضى", icon: Users },
+  { id: "visits", label: "سجل الزيارات", icon: ClipboardList },
+  { id: "services", label: "الخدمات والأسعار", icon: BadgeDollarSign },
+  { id: "doctors", label: "الأطباء", icon: Stethoscope },
+];
+
+export default function App() {
+  const [location, setLocation] = useState({ page: "landing", params: {} });
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navigate = (page, params = {}) => {
+    if (!pages[page]) return;
+    setLocation({ page, params });
+    setMobileOpen(false);
+  };
+
+  const ActivePage = pages[location.page];
+  const isPanel = !["landing", "auth"].includes(location.page);
+
+  return (
+    <NavigationContext.Provider value={{ ...location, navigate }}>
+      {!isPanel ? (
+        <ActivePage />
+      ) : (
+        <div className="flex min-h-screen">
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-30 bg-foreground/30 md:hidden"
+              onClick={() => setMobileOpen(false)}
+            />
+          )}
+
+          <aside
+            className={cn(
+              "fixed inset-y-0 right-0 z-40 flex w-64 flex-col bg-sidebar text-sidebar-foreground transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0",
+              mobileOpen ? "translate-x-0" : "translate-x-full",
+            )}
+          >
+            <div className="flex items-center justify-between gap-2 px-5 py-6">
+              <div className="flex items-center gap-2 font-display text-lg font-bold">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+                  <Sparkles className="h-5 w-5" />
+                </span>
+                عيادة الابتسامة
+              </div>
+              <button
+                className="md:hidden"
+                onClick={() => setMobileOpen(false)}
+                aria-label="إغلاق"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <nav className="flex-1 space-y-1 px-3">
+              {navigationItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigate(item.id)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm transition-colors hover:bg-sidebar-accent",
+                    location.page === item.id &&
+                      "bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary",
+                  )}
+                >
+                  <item.icon className="h-5 w-5" />
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="border-t border-sidebar-border p-4">
+              <div className="mb-1 text-sm font-semibold">مدير العيادة</div>
+              <div className="mb-3 text-xs opacity-70">وضع تجريبي — بيانات وهمية</div>
+              <button
+                type="button"
+                onClick={() => navigate("auth")}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sidebar-accent"
+              >
+                <LogOut className="h-4 w-4" />
+                تسجيل الخروج
+              </button>
+            </div>
+          </aside>
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <header className="flex items-center gap-3 border-b bg-card px-4 py-3 md:hidden">
+              <button
+                onClick={() => setMobileOpen(true)}
+                aria-label="القائمة"
+              >
+                <Menu className="h-6 w-6" />
+              </button>
+              <span className="font-display font-bold">عيادة الابتسامة</span>
+            </header>
+            <main className="flex-1 p-4 md:p-8">
+              <ActivePage id={location.params?.id} />
+            </main>
+          </div>
+        </div>
+      )}
+    </NavigationContext.Provider>
+  );
+}
